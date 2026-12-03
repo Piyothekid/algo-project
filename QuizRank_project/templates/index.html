@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizRank Simulasi PageRank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <nav>
+    <button class="nav-link active" data-page="beranda"><i data-lucide="home"></i><span>Beranda</span></button>
+    <button class="nav-link" data-page="kumpulan"><i data-lucide="layout-grid"></i><span>Kumpulan Halaman</span></button>
+    <button class="nav-link" data-page="graf"><i data-lucide="share-2"></i><span>Visualisasi Graf</span></button>
+    <button class="nav-link" data-page="ranking"><i data-lucide="bar-chart-3"></i><span>Hasil Ranking</span></button>
+    <button class="nav-link" data-page="analisis"><i data-lucide="flask-conical"></i><span>Analisis Lanjutan</span></button>
+  </nav>
+  <div class="side-foot">Simulasi PageRank<br>pada Platform Kuis · v1.0</div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="top-left">
+      <div><span class="eyebrow">SIMULASI ALGORITMA</span><h1 id="page-title">Beranda</h1></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="theme-btn" title="Mode gelap/terang"><i data-lucide="moon"></i></button>
+      <button class="icon-btn" id="help-btn" title="Bantuan"><i data-lucide="help-circle"></i></button>
+    </div>
+  </header>
+
+  <!-- BERANDA -->
+  <section class="page-section active" id="page-beranda">
+    <div class="hero">
+      <div>
+        <span class="hero-tag">PLATFORM SIMULASI</span>
+        <h2>Quiz<span>Rank</span></h2>
+        <p>Temukan halaman kuis yang paling penting berdasarkan tautan antarhalaman menggunakan PageRank.</p>
+        <button class="button button-light" id="mulai-btn">Mulai Simulasi →</button>
+        <button class="button button-ghost" data-goto="kumpulan">Lihat Halaman Kuis →</button>
+      </div>
+      <div class="hero-illustration">🏆<div class="hero-card">☑ &nbsp; KUIS<br><br>☑ &nbsp; RANKING</div></div>
+    </div>
+
+    <div class="two-column">
+      <section class="card" id="pengaturan">
+        <div class="card-heading"><span class="heading-icon"><i data-lucide="settings"></i></span><h3>Pengaturan Perhitungan</h3></div>
+        <div class="form-grid">
+          <label>Jumlah Iterasi <span class="tip" data-tip="Batas maksimum pengulangan perhitungan. Semakin banyak, nilai makin stabil.">ⓘ</span>
+            <select id="iterasi"><option value="10">10 iterasi</option><option value="50">50 iterasi</option><option value="100" selected>100 iterasi</option><option value="500">500 iterasi</option></select>
+          </label>
+          <label>Damping Factor <span class="tip" data-tip="Peluang pengguna mengikuti tautan. Sisanya (1−d) berpindah ke halaman acak.">ⓘ</span>
+            <select id="damping"><option value="0.80">0,80</option><option value="0.85" selected>0,85 (standar)</option><option value="0.90">0,90</option></select>
+          </label>
+          <label>Toleransi (ε) <span class="tip" data-tip="Iterasi berhenti otomatis jika total perubahan nilai lebih kecil dari ε.">ⓘ</span>
+            <select id="epsilon"><option value="0">Tanpa toleransi</option><option value="0.0001">0,0001</option><option value="0.000001" selected>0,000001</option></select>
+          </label>
+          <label>Contoh Dataset
+            <select id="preset"><option value="server">Dataset server</option><option value="standar">Standar (5 kuis)</option><option value="dangling">Dangling node</option><option value="trap">Spider trap</option><option value="kosong">Kosong (buat sendiri)</option></select>
+          </label>
+        </div>
+        <button class="button button-primary full" id="hitung-btn"><i data-lucide="calculator"></i> Hitung PageRank</button>
+        <div class="btn-row">
+          <button class="button button-soft" id="step-btn"><i data-lucide="skip-forward"></i> Iterasi berikutnya</button>
+          <button class="button button-soft" id="reset-btn"><i data-lucide="rotate-ccw"></i> Reset</button>
+        </div>
+        <p class="hint" id="status">Atur parameter, lalu tekan tombol untuk menghitung ranking.</p>
+        <div class="formula-box" id="formula-mini"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-heading"><span class="heading-icon"><i data-lucide="link"></i></span><h3>Data Hubungan Halaman</h3></div>
+        <p class="muted">Edit nama, centang tautan, tambah/hapus halaman:</p>
+        <div class="table-wrap"><table id="editor"></table></div>
+        <button class="button button-soft" id="add-page"><i data-lucide="plus"></i> Tambah halaman</button>
+      </section>
+    </div>
+
+    <div class="two-column bottom-grid">
+      <section class="card" id="hasil-card">
+        <div class="card-heading"><span class="heading-icon"><i data-lucide="bar-chart-3"></i></span><h3>Hasil Simulasi</h3><span class="status-pill" id="result-status">Belum dihitung</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Peringkat</th><th>Halaman Kuis</th><th>Nilai PageRank</th></tr></thead>
+          <tbody id="ranking-table"><tr><td colspan="3" class="empty">Tekan “Hitung PageRank” untuk melihat hasil.</td></tr></tbody>
+        </table></div>
+      </section>
+      <section class="card">
+        <div class="card-heading"><span class="heading-icon"><i data-lucide="share-2"></i></span><h3>Visualisasi Graf</h3></div>
+        <div id="mini-graph" class="graph-box"></div>
+        <button class="text-button" data-goto="graf">Lihat detail graf →</button>
+      </section>
+    </div>
+  </section>
+
+  <!-- KUMPULAN -->
+  <section class="page-section" id="page-kumpulan">
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="layout-grid"></i></span><h3>Kumpulan Halaman Kuis</h3></div>
+      <p class="muted">Pilih salah satu halaman untuk melihat detail dan hubungan tautannya.</p>
+      <div id="daftar-halaman" class="daftar-halaman"></div>
+    </section>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="page-section" id="page-detail">
+    <section class="card">
+      <button class="text-button" data-goto="kumpulan">← Kembali ke Kumpulan Halaman</button>
+      <div id="detail-halaman"></div>
+    </section>
+  </section>
+
+  <!-- GRAF -->
+  <section class="page-section" id="page-graf">
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="share-2"></i></span><h3>Visualisasi Hubungan Halaman</h3></div>
+      <p class="muted">Panah = tautan keluar. Ukuran lingkaran sebanding dengan nilai PageRank. Klik lingkaran untuk detail.</p>
+      <div id="large-graph" class="graph-box graph-large"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+  </section>
+
+  <!-- RANKING -->
+  <section class="page-section" id="page-ranking">
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="bar-chart-3"></i></span><h3>Hasil Ranking PageRank</h3><span class="status-pill" id="ranking-status">Belum dihitung</span></div>
+      <p class="muted">Diurutkan dari nilai PageRank tertinggi ke terendah. Kolom Δ membandingkan dengan perhitungan sebelumnya.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Peringkat</th><th>ID</th><th>Nama halaman</th><th>Nilai PageRank</th><th>Δ</th><th>Proporsi</th></tr></thead>
+        <tbody id="full-ranking-table"><tr><td colspan="6" class="empty">Belum ada hasil perhitungan.</td></tr></tbody>
+      </table></div>
+      <button class="button button-soft" id="export-btn"><i data-lucide="download"></i> Export CSV</button>
+      <div class="note-box"><strong>Catatan:</strong> PageRank mengukur kepentingan halaman berdasarkan struktur tautan, bukan kualitas atau kesulitan kuis.</div>
+    </section>
+  </section>
+
+  <!-- ANALISIS -->
+  <section class="page-section" id="page-analisis">
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="function-square"></i></span><h3>Rumus dan Substitusi</h3></div>
+      <div class="formula-box" id="formula-full"></div>
+    </section>
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="line-chart"></i></span><h3>Grafik Konvergensi</h3></div>
+      <p class="muted">Nilai PageRank tiap halaman per iterasi (hitung dulu di Beranda).</p>
+      <div id="chart" class="graph-box"></div>
+      <div class="table-wrap"><table id="steps-table"></table></div>
+    </section>
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="grid-3x3"></i></span><h3>Matriks</h3></div>
+      <p class="muted">Matriks tetangga (baris → kolom) dan matriks transisi Google G. Dangling node dibagi rata ke semua halaman.</p>
+      <div class="table-wrap"><table id="adj-table"></table></div>
+      <div class="table-wrap"><table id="google-table"></table></div>
+    </section>
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="columns"></i></span><h3>Perbandingan Damping Factor</h3></div>
+      <div class="table-wrap"><table id="damp-table"></table></div>
+    </section>
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="help-circle"></i></span><h3>Analisis “Bagaimana Jika”</h3></div>
+      <p class="muted">Pilih satu tautan untuk dihapus (simulasi saja, data asli tidak berubah).</p>
+      <div class="btn-row"><select id="whatif-link"></select><button class="button button-primary" id="whatif-btn">Bandingkan</button></div>
+      <div class="table-wrap"><table id="whatif-table"></table></div>
+    </section>
+    <section class="card">
+      <div class="card-heading"><span class="heading-icon"><i data-lucide="footprints"></i></span><h3>Simulasi Random Surfer</h3></div>
+      <p class="muted">Peselancar acak berpindah halaman; frekuensi kunjungan dibandingkan dengan hasil iterasi.</p>
+      <div class="btn-row"><select id="surf-n"><option value="1000">1.000 langkah</option><option value="10000" selected>10.000 langkah</option><option value="100000">100.000 langkah</option></select><button class="button button-primary" id="surf-btn">Jalankan</button></div>
+      <div class="table-wrap"><table id="surf-table"></table></div>
+    </section>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

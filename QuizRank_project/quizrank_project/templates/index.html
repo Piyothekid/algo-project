@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizRank – Simulasi PageRank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name">QuizRank</div>
+      <p>Simulasi PageRank<br>pada Platform Kuis</p>
+    </div>
+    <nav>
+      <button class="nav-link active" data-page="beranda">⌂ <span>Beranda</span></button>
+      <button class="nav-link" data-page="graf">⌘ <span>Visualisasi Graf</span></button>
+      <button class="nav-link" data-page="ranking">▥ <span>Hasil Ranking</span></button>
+      <button class="nav-link" data-page="tentang">ⓘ <span>Tentang</span></button>
+    </nav>
+    <div class="sidebar-art">
+      <div class="trophy">🏆</div>
+      <div class="books">▰ ▰ ▰</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><span class="eyebrow">SIMULASI ALGORITMA</span><h1 id="page-title">Beranda</h1></div>
+      <div class="avatar">QR</div>
+    </header>
+
+    <section class="page-section active" id="page-beranda">
+      <div class="hero">
+        <div>
+          <span class="hero-tag">PLATFORM SIMULASI</span>
+          <h2>Quiz<span>Rank</span></h2>
+          <p>Temukan halaman kuis yang paling penting<br>berdasarkan tautan antarhalaman menggunakan PageRank.</p>
+          <button class="button button-light" id="mulai-btn">Mulai Simulasi <span>→</span></button>
+        </div>
+        <div class="hero-illustration">🏆<div class="hero-card">☑ &nbsp; KUIS<br><br>☑ &nbsp; RANKING</div></div>
+      </div>
+
+      <div class="two-column">
+        <section class="card" id="pengaturan">
+          <div class="card-heading"><span class="heading-icon">⚙</span><h3>Pengaturan Perhitungan</h3></div>
+          <div class="form-grid">
+            <label>Jumlah Iterasi
+              <select id="iterasi">
+                <option value="10">10 iterasi</option>
+                <option value="50">50 iterasi</option>
+                <option value="100" selected>100 iterasi</option>
+                <option value="500">500 iterasi</option>
+              </select>
+            </label>
+            <label>Damping Factor
+              <select id="damping">
+                <option value="0.80">0,80</option>
+                <option value="0.85" selected>0,85 (standar)</option>
+                <option value="0.90">0,90</option>
+              </select>
+            </label>
+          </div>
+          <button class="button button-primary full" id="hitung-btn">▦ &nbsp; Hitung PageRank</button>
+          <p class="hint" id="status">Atur parameter, lalu tekan tombol untuk menghitung ranking.</p>
+        </section>
+
+        <section class="card">
+          <div class="card-heading"><span class="heading-icon">↗</span><h3>Data Hubungan Halaman</h3></div>
+          <p class="muted">Dataset simulasi yang digunakan:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Halaman kuis</th><th>Link menuju</th></tr></thead>
+              <tbody id="data-table"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="two-column bottom-grid">
+        <section class="card" id="hasil-card">
+          <div class="card-heading"><span class="heading-icon">▥</span><h3>Hasil Simulasi</h3><span class="status-pill" id="result-status">Belum dihitung</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Peringkat</th><th>Halaman Kuis</th><th>Nilai PageRank</th></tr></thead>
+              <tbody id="ranking-table"><tr><td colspan="3" class="empty">Tekan “Hitung PageRank” untuk melihat hasil.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-heading"><span class="heading-icon">⌘</span><h3>Visualisasi Graf</h3></div>
+          <div id="mini-graph" class="graph-box"></div>
+          <button class="text-button" data-goto="graf">Lihat detail graf →</button>
+        </section>
+      </div>
+    </section>
+
+    <section class="page-section" id="page-graf">
+      <section class="card">
+        <div class="card-heading"><span class="heading-icon">⌘</span><h3>Visualisasi Hubungan Halaman</h3></div>
+        <p class="muted">Panah menunjukkan tautan dari satu halaman menuju halaman lainnya.</p>
+        <div id="large-graph" class="graph-box graph-large"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+    </section>
+
+    <section class="page-section" id="page-ranking">
+      <section class="card">
+        <div class="card-heading"><span class="heading-icon">▥</span><h3>Hasil Ranking PageRank</h3><span class="status-pill" id="ranking-status">Belum dihitung</span></div>
+        <p class="muted">Ranking diurutkan dari nilai PageRank tertinggi ke terendah.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Peringkat</th><th>ID</th><th>Nama halaman</th><th>Nilai PageRank</th><th>Proporsi</th></tr></thead>
+            <tbody id="full-ranking-table"><tr><td colspan="5" class="empty">Belum ada hasil perhitungan.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="note-box"><strong>Catatan:</strong> PageRank mengukur kepentingan halaman berdasarkan struktur tautan, bukan kualitas atau kesulitan kuis.</div>
+      </section>
+    </section>
+
+    <section class="page-section" id="page-tentang">
+      <section class="card about-card">
+        <div class="about-icon">🎓</div>
+        <div>
+          <h2>Tentang QuizRank</h2>
+          <p>QuizRank merupakan aplikasi simulasi algoritma PageRank untuk menentukan tingkat kepentingan halaman kuis berdasarkan hubungan tautan antarhalaman.</p>
+          <h3>Fitur utama</h3>
+          <ul>
+            <li>Pengaturan jumlah iterasi dan damping factor.</li>
+            <li>Perhitungan PageRank menggunakan Python.</li>
+            <li>Visualisasi hubungan antarhalaman.</li>
+            <li>Hasil ranking halaman kuis.</li>
+          </ul>
+          <p class="muted">Aplikasi ini dibuat sebagai media pembelajaran dan demonstrasi algoritma PageRank.</p>
+        </div>
+      </section>
+    </section>
+    <footer>QuizRank · Simulasi Algoritma PageRank</footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
